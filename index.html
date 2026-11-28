@@ -431,6 +431,7 @@ requestAnimationFrame(loop);
 /* ---------- your location ---------- */
 var btn = $('btn-locate');
 var watchId = null, follow = false, meMarker = null, lastAlong = null, lastFix = null, wakeLock = null;
+var tracking = false, locationSession = 0, retryTimer = null, highAccuracy = true;
 function setBtn(state) { btn.dataset.state = state; }
 
 function nearestOnRoute(lat, lng) {
@@ -453,6 +454,8 @@ function circle(lng, lat, r) {
 function setMe(features) { var s = map.getSource('me'); if (s) s.setData({ type: 'FeatureCollection', features: features }); }
 
 function onPos(pos) {
+  clearTimeout(retryTimer); retryTimer = null;
+  setBtn(follow || !meMarker ? 'following' : 'free');
   var c = pos.coords, ll = [c.longitude, c.latitude];
   lastFix = ll;
   if (!meMarker) {
@@ -474,30 +477,58 @@ function onPos(pos) {
   else setStatus('warn', fmt(near.d) + ' līdz maršrutam');
 }
 function onErr(e) {
-  if (e.code === 3) { setStatus('busy', 'Meklē GPS…'); return; }
-  if (e.code === 1 || !meMarker) stopTracking();
-  setStatus('bad', 'Atrašanās vieta nav pieejama', true);
+  if (e.code === 1) {
+    stopTracking();
+    setStatus('bad', 'Atļauj pārlūkam piekļuvi atrašanās vietai', true);
+    return;
+  }
+  setBtn('searching');
+  setStatus('busy', lastFix ? 'Atjauno atrašanās vietu…' : 'Meklē atrašanās vietu… Pamēģini ārā', true);
+  if (retryTimer != null) return;
+  retryTimer = setTimeout(function () {
+    retryTimer = null;
+    if (tracking) watchLocation(!highAccuracy);
+  }, 4000);
+}
+function watchLocation(precise) {
+  clearTimeout(retryTimer); retryTimer = null;
+  var session = ++locationSession;
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; highAccuracy = precise;
+  try {
+    watchId = navigator.geolocation.watchPosition(function (pos) {
+      if (tracking && session === locationSession) onPos(pos);
+    }, function (error) {
+      if (tracking && session === locationSession) onErr(error);
+    }, { enableHighAccuracy: precise, maximumAge: 10000, timeout: 20000 });
+  } catch (e) {
+    onErr({ code: e.name === 'SecurityError' || e.name === 'NotAllowedError' ? 1 : 2 });
+  }
 }
 function requestWake() { // keep the screen on while walking, where the browser allows it
   try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () {}); } catch (e) {}
 }
-document.addEventListener('visibilitychange', function () { if (watchId != null && document.visibilityState === 'visible') requestWake(); });
+document.addEventListener('visibilitychange', function () {
+  if (tracking && document.visibilityState === 'visible') { watchLocation(true); requestWake(); }
+});
 
 function startTracking() {
-  if (!('geolocation' in navigator)) { setStatus('bad', 'Atrašanās vieta nav pieejama', true); return; }
-  setBtn('searching'); setStatus('busy', 'Meklē…');
-  try {
-    watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 4000, timeout: 25000 });
-  } catch (e) { onErr({ code: 1 }); return; }
-  requestWake();
+  if (!('geolocation' in navigator)) { setStatus('bad', 'Pārlūks neatbalsta atrašanās vietas noteikšanu', true); return; }
+  tracking = true;
+  setBtn('searching'); setStatus('busy', 'Meklē atrašanās vietu…');
+  watchLocation(true);
+  if (tracking) requestWake();
 }
 function stopTracking() {
+  tracking = false; locationSession++;
+  clearTimeout(retryTimer); retryTimer = null;
   if (watchId != null) try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
   watchId = null; follow = false; setBtn('off');
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
 }
 btn.addEventListener('click', function () {
-  if (watchId == null) { startTracking(); return; }
+  if (!tracking) { startTracking(); return; }
+  if (btn.dataset.state === 'searching') { watchLocation(true); return; }
   if (btn.dataset.state === 'free' && lastFix) { follow = true; setBtn('following'); map.easeTo({ center: lastFix, zoom: Math.max(map.getZoom(), 15.5), duration: 600 }); return; }
   if (btn.dataset.state === 'following') {
     stopTracking(); setStatus(null);
