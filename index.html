@@ -278,8 +278,7 @@ function toGeo(data) {
     data.lines[k].forEach(function (l) { lines.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'LineString', coordinates: ring(l) } }); });
   });
   var labels = (data.labels || []).map(function (lb) {
-    var a = maplibregl.MercatorCoordinate.fromLngLat(pt(lb.a)), b = maplibregl.MercatorCoordinate.fromLngLat(pt(lb.b));
-    return { name: lb.n, at: pt(lb.p), ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI };
+    return { name: lb.n, at: pt(lb.p), direction: [pt(lb.a), pt(lb.b)] };
   });
   return { areas: { type: 'FeatureCollection', features: areas }, lines: { type: 'FeatureCollection', features: lines }, labels: labels };
 }
@@ -292,18 +291,66 @@ function placeLabels(labels) {
     el.className = major ? 'street street-major' : 'street';
     el.textContent = lb.name;
     var mk = new maplibregl.Marker({ element: el, anchor: 'center', rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(lb.at).addTo(map);
-    labelMarkers.push({ m: mk, ang: lb.ang });
+    labelMarkers.push({ m: mk, el: el, at: lb.at, direction: lb.direction, major: major });
   });
   orientLabels();
 }
-function orientLabels() { // keep street names readable whichever way the map is turned
-  var br = map.getBearing();
+// Test each route segment against the label's padded, rotated text box.
+function routeCrossesLabel(route, center, angle, halfWidth, halfHeight) {
+  var cos = Math.cos(angle), sin = Math.sin(angle);
+  function local(p) {
+    var x = p.x - center.x, y = p.y - center.y;
+    return { x: x * cos + y * sin, y: -x * sin + y * cos };
+  }
+  for (var i = 1; i < route.length; i++) {
+    var a = local(route[i - 1]), b = local(route[i]);
+    var dx = b.x - a.x, dy = b.y - a.y, low = 0, high = 1;
+    var p = [-dx, dx, -dy, dy];
+    var q = [a.x + halfWidth, halfWidth - a.x, a.y + halfHeight, halfHeight - a.y];
+    for (var j = 0; j < 4; j++) {
+      if (Math.abs(p[j]) < 1e-9) { if (q[j] < 0) { high = -1; break; } }
+      else {
+        var t = q[j] / p[j];
+        if (p[j] < 0) low = Math.max(low, t); else high = Math.min(high, t);
+      }
+    }
+    if (low <= high) return true;
+  }
+  return false;
+}
+function orientLabels() {
+  var route = ROUTE.pts.map(function (p) { return map.project([p[1], p[0]]); });
   labelMarkers.forEach(function (l) {
-    var r = l.ang - br; r = ((r + 180) % 360 + 360) % 360 - 180;
-    if (r > 90) r -= 180; else if (r < -90) r += 180;
-    l.m.setRotation(r);
+    if (map.getZoom() < (l.major ? 12.5 : 15)) return;
+    var a = map.project(l.direction[0]), b = map.project(l.direction[1]);
+    var angle = Math.atan2(b.y - a.y, b.x - a.x);
+    if (angle > Math.PI / 2) angle -= Math.PI;
+    else if (angle < -Math.PI / 2) angle += Math.PI;
+    l.m.setRotation(angle * 180 / Math.PI);
+    var anchor = map.project(l.at), cos = Math.cos(angle), sin = Math.sin(angle);
+    var width = l.el.offsetWidth / 2 + 8, height = l.el.offsetHeight / 2 + 10;
+    var offsets = [[0, 0], [0, 16], [0, -16], [0, 26], [0, -26], [0, 38], [0, -38],
+      [30, 20], [-30, 20], [30, -20], [-30, -20], [60, 24], [-60, 24], [60, -24], [-60, -24]];
+    l.el.style.visibility = 'hidden';
+    for (var i = 0; i < offsets.length; i++) {
+      var along = offsets[i][0], across = offsets[i][1];
+      var center = { x: anchor.x + along * cos - across * sin, y: anchor.y + along * sin + across * cos };
+      if (!routeCrossesLabel(route, center, angle, width, height)) {
+        l.m.setLngLat(map.unproject([center.x, center.y]));
+        l.el.style.visibility = '';
+        break;
+      }
+    }
   });
 }
+var labelFrame = null;
+function scheduleLabels() {
+  if (labelFrame != null) return;
+  labelFrame = requestAnimationFrame(function () { labelFrame = null; orientLabels(); });
+}
+map.on('move', scheduleLabels);
+map.on('resize', scheduleLabels);
+if (document.fonts) document.fonts.ready.then(scheduleLabels);
 function toggleLabels() {
   $('map').classList.toggle('hide-labels', map.getZoom() < 15);
   $('map').classList.toggle('hide-major-labels', map.getZoom() < 12.5);
@@ -327,7 +374,7 @@ function updateCompass() {
   north.hidden = Math.abs(br) < 0.5;
   northIcon.style.transform = 'rotate(' + (-br) + 'deg)';
 }
-map.on('rotate', function () { updateCompass(); orientLabels(); });
+map.on('rotate', updateCompass);
 north.addEventListener('click', function () { map.easeTo({ bearing: 0, duration: 400 }); });
 
 /* ---------- Christmas lights along the route ---------- */
