@@ -113,7 +113,11 @@ h1 {
   font: 600 11px/1 var(--f-ui); color: #8e9cc0; white-space: nowrap; letter-spacing: .02em;
   text-shadow: 0 0 3px var(--land), 0 0 3px var(--land), 0 0 6px var(--land); pointer-events: none;
 }
-.hide-labels .street { visibility: hidden; }
+.street-major {
+  font-size: 13px; font-weight: 700; color: #e1e6f3;
+  text-shadow: 0 0 2px var(--land), 0 0 4px var(--land), 0 0 7px var(--land);
+}
+.hide-labels .street:not(.street-major), .hide-major-labels .street-major { visibility: hidden; }
 
 @media (max-width: 640px) { h1 { font-size: 26px; } }
 @media (prefers-reduced-motion: reduce) {
@@ -283,7 +287,10 @@ function toGeo(data) {
 var labelMarkers = [];
 function placeLabels(labels) {
   labels.forEach(function (lb) {
-    var el = document.createElement('div'); el.className = 'street'; el.textContent = lb.name;
+    var major = ['Rīgas iela', 'Skolas iela', 'Saules prospekts', 'Zilokalnu prospekts', 'Lapu iela'].indexOf(lb.name) !== -1;
+    var el = document.createElement('div');
+    el.className = major ? 'street street-major' : 'street';
+    el.textContent = lb.name;
     var mk = new maplibregl.Marker({ element: el, anchor: 'center', rotationAlignment: 'viewport', pitchAlignment: 'viewport' }).setLngLat(lb.at).addTo(map);
     labelMarkers.push({ m: mk, ang: lb.ang });
   });
@@ -297,7 +304,10 @@ function orientLabels() { // keep street names readable whichever way the map is
     l.m.setRotation(r);
   });
 }
-function toggleLabels() { $('map').classList.toggle('hide-labels', map.getZoom() < 15); }
+function toggleLabels() {
+  $('map').classList.toggle('hide-labels', map.getZoom() < 15);
+  $('map').classList.toggle('hide-major-labels', map.getZoom() < 12.5);
+}
 map.on('zoom', toggleLabels); toggleLabels();
 
 var dataReady = window.MAP_DATA ? Promise.resolve(window.MAP_DATA)
