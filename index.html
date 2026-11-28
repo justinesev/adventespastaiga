@@ -19,14 +19,14 @@
 /* Layout: one screen. The map fills the window; the title floats top-left, the buttons bottom-right. */
 :root {
   color-scheme: dark;
-  --night: #070b17;          /* page ground */
-  --land: #0b1222;           /* map land */
-  --card: rgba(10, 16, 32, .86);
+  --night: #03171d;          /* page ground */
+  --land: #071e25;           /* map land */
+  --card: rgba(5, 25, 31, .88);
   --card-line: rgba(160, 186, 230, .16);
   --ink: #eef3ff;
   --ink-2: #a9b6d3;
   --ink-3: #7584a6;
-  --gold: #ffcc5c;
+  --gold: #ffd48a;
   --gold-ink: #241500;
   --red: #ff4d5e;
   --green: #3ee38a;
@@ -172,7 +172,7 @@ function fmt(m) { return m < 950 ? Math.round(m / 10) * 10 + ' m' : km(m) + ' km
 
 /* ---------- garland on the title card ---------- */
 (function garland() {
-  var g = $('garland'), colors = ['#ff4d5e', '#ffcc5c', '#3ee38a', '#5fb2ff', '#ff7ad9'];
+  var g = $('garland'), colors = ['#ffe5ad', '#ffd48a', '#fff0c7', '#ffc978', '#ffe2a0'];
   var n = 9, svg = '<svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3 ';
   for (var k = 0; k < n; k++) { var x0 = k * 100 / n, x1 = (k + 1) * 100 / n; svg += 'Q' + ((x0 + x1) / 2) + ' 9 ' + x1 + ' 3 '; }
   svg += '" fill="none" stroke="#2c4a36" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>';
@@ -225,17 +225,17 @@ var style = {
   version: 8,
   sources: { areas: { type: 'geojson', data: EMPTY }, lines: { type: 'geojson', data: EMPTY }, me: { type: 'geojson', data: EMPTY } },
   layers: [
-    { id: 'land', type: 'background', paint: { 'background-color': '#0b1222' } },
-    { id: 'wood', type: 'fill', source: 'areas', filter: kind('wood'), paint: { 'fill-color': '#0d2219' } },
-    { id: 'green', type: 'fill', source: 'areas', filter: kind('green'), paint: { 'fill-color': '#0f2620' } },
-    { id: 'water', type: 'fill', source: 'areas', filter: kind('water'), paint: { 'fill-color': '#0a2638', 'fill-outline-color': '#174a66' } },
-    { id: 'building', type: 'fill', source: 'areas', filter: kind('building'), paint: { 'fill-color': '#161f36', 'fill-outline-color': '#2a3555' } },
+    { id: 'land', type: 'background', paint: { 'background-color': '#071e25' } },
+    { id: 'wood', type: 'fill', source: 'areas', filter: kind('wood'), paint: { 'fill-color': '#092b27' } },
+    { id: 'green', type: 'fill', source: 'areas', filter: kind('green'), paint: { 'fill-color': '#0b302b' } },
+    { id: 'water', type: 'fill', source: 'areas', filter: kind('water'), paint: { 'fill-color': '#062e40', 'fill-outline-color': '#104253' } },
+    { id: 'building', type: 'fill', source: 'areas', filter: kind('building'), paint: { 'fill-color': '#102832', 'fill-outline-color': '#1b343e' } },
     { id: 'stream', type: 'line', source: 'lines', filter: kind('stream'), paint: { 'line-color': '#1b5476', 'line-width': lineW([1, 1.2, 1.6, 2, 2.6]) } },
-    { id: 'rail', type: 'line', source: 'lines', filter: kind('rail'), paint: { 'line-color': '#59627f', 'line-width': lineW([1, 1.2, 1.5, 1.8, 2.2]), 'line-dasharray': [4, 3] } },
+    { id: 'rail', type: 'line', source: 'lines', filter: kind('rail'), paint: { 'line-color': '#3b515b', 'line-width': lineW([1, 1.2, 1.5, 1.8, 2.2]), 'line-dasharray': [4, 3] } },
     { id: 'path', type: 'line', source: 'lines', filter: kind('path'), maxzoom: 15, layout: round, paint: { 'line-color': '#a4b4d6', 'line-opacity': .18, 'line-width': lineW([.6, .8, 1.1, 1.4, 1.8]) } },
     { id: 'path-dash', type: 'line', source: 'lines', filter: kind('path'), minzoom: 15, layout: round, paint: { 'line-color': '#a4b4d6', 'line-opacity': .34, 'line-width': lineW([.6, .8, 1.1, 1.4, 1.8]), 'line-dasharray': [1, 2.5] } },
-    { id: 'minor', type: 'line', source: 'lines', filter: kind('minor'), layout: round, paint: { 'line-color': '#c6d2ea', 'line-opacity': .22, 'line-width': lineW([1, 1.6, 2.6, 4, 6]) } },
-    { id: 'major', type: 'line', source: 'lines', filter: kind('major'), layout: round, paint: { 'line-color': '#dfe8fa', 'line-opacity': .34, 'line-width': lineW([2, 3, 4.6, 6.5, 9]) } },
+    { id: 'minor', type: 'line', source: 'lines', filter: kind('minor'), layout: round, paint: { 'line-color': '#8ca5ad', 'line-opacity': .22, 'line-width': lineW([1, 1.6, 2.6, 4, 6]) } },
+    { id: 'major', type: 'line', source: 'lines', filter: kind('major'), layout: round, paint: { 'line-color': '#abc0c4', 'line-opacity': .34, 'line-width': lineW([2, 3, 4.6, 6.5, 9]) } },
     { id: 'me-acc', type: 'fill', source: 'me', filter: kind('acc'), paint: { 'fill-color': '#9fe3ff', 'fill-opacity': .1, 'fill-outline-color': 'rgba(159,227,255,.5)' } },
     { id: 'me-guide', type: 'line', source: 'me', filter: kind('guide'), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#9fe3ff', 'line-opacity': .9, 'line-width': 2.5, 'line-dasharray': [.2, 2.6] } }
   ]
@@ -385,38 +385,7 @@ glCanvas.parentNode.insertBefore(canvas, glCanvas.nextSibling);   // above the m
 var ctx = canvas.getContext('2d');
 var DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-var COLORS = [[255, 64, 84], [255, 196, 64], [46, 230, 128], [80, 168, 255], [255, 110, 214]];
-var SPR = 48;
-function sprite(c, core) {
-  var s = document.createElement('canvas'), d = SPR * 2 * DPR; s.width = s.height = d;
-  var g = s.getContext('2d'), r = d / 2, grad = g.createRadialGradient(r, r, 0, r, r, r), rgb = c.join(',');
-  if (core) { // the bulb: saturated glass around a hot white filament
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.28, 'rgba(255,250,235,1)');
-    grad.addColorStop(0.5, 'rgba(' + rgb + ',1)');
-    grad.addColorStop(0.86, 'rgba(' + rgb + ',.9)');
-    grad.addColorStop(1, 'rgba(' + rgb + ',0)');
-  } else {   // the halo it throws on the street
-    grad.addColorStop(0, 'rgba(' + rgb + ',.9)');
-    grad.addColorStop(0.18, 'rgba(' + rgb + ',.45)');
-    grad.addColorStop(0.45, 'rgba(' + rgb + ',.14)');
-    grad.addColorStop(1, 'rgba(' + rgb + ',0)');
-  }
-  g.fillStyle = grad; g.fillRect(0, 0, d, d);
-  return s;
-}
-var halos = COLORS.map(function (c) { return sprite(c, false); });
-var cores = COLORS.map(function (c) { return sprite(c, true); });
-
-// bulbs every D0 metres in Web Mercator units; a level (trailing zeros of the index) keeps them in place while zooming
-var D0 = 2.5, bulbs = [];
 function merc(p) { var m = maplibregl.MercatorCoordinate.fromLngLat([p[1], p[0]]); return { x: m.x, y: m.y }; }
-for (var m = 0, n = 0; m <= TOTAL; m += D0, n++) {
-  var pm = merc(pointAt(m));
-  var lvl = 0; if (n === 0) lvl = 20; else { var t = n; while ((t & 1) === 0 && lvl < 20) { t >>= 1; lvl++; } }
-  var h = Math.sin(n * 12.9898) * 43758.5453; h = h - Math.floor(h);
-  bulbs.push({ x: pm.x, y: pm.y, n: n, lvl: lvl, ph: h * Math.PI * 2, sp: 0.8 + ((h * 7.13) % 1) * 1.6 });
-}
 var wire = ROUTE.pts.map(merc);
 var REF = wire[0], DM = 1e-4;
 var refA = new maplibregl.MercatorCoordinate(REF.x, REF.y).toLngLat();
@@ -432,58 +401,29 @@ function resizeCanvas() {
 resizeCanvas();
 map.on('resize', resizeCanvas);
 
-function draw(time) {
-  // the map never tilts, so Mercator -> screen is affine: read it from three projected points
+function draw() {
+  // Project the route with the same map transform at every zoom and bearing.
   var pa = map.project(refA), pb = map.project(refB), pc = map.project(refC);
   var ax = (pb.x - pa.x) / DM, ay = (pb.y - pa.y) / DM, bx = (pc.x - pa.x) / DM, by = (pc.y - pa.y) / DM;
   var tx = pa.x - ax * REF.x - bx * REF.y, ty = pa.y - ay * REF.x - by * REF.y;
-
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.globalCompositeOperation = 'source-over';
   ctx.clearRect(0, 0, cssW, cssH);
-
-  var z = map.getZoom() + 1, zz = Math.max(0, Math.min(5, z - 14));   // +1: sizes were tuned on 256 px tile zooms
   ctx.beginPath();
   for (var i = 0; i < wire.length; i++) {
     var x = ax * wire[i].x + bx * wire[i].y + tx, y = ay * wire[i].x + by * wire[i].y + ty;
     if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
   }
+  var width = 3.2 + Math.max(0, Math.min(5, map.getZoom() - 13)) * .4;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(4,8,16,.8)'; ctx.lineWidth = 4 + zz; ctx.stroke();
-  ctx.strokeStyle = '#3f8a5c'; ctx.lineWidth = 1.6 + zz * 0.35; ctx.stroke();
-
-  var mpp = 40075016.686 * Math.cos(LAT0) / (512 * Math.pow(2, map.getZoom()));
-  var spacing = 20 + Math.max(0, z - 15) * 5;
-  var k = Math.log2(Math.max(1, spacing * mpp / D0)), base = Math.floor(k), fade = 1 - (k - base);
-  var t = (time || 0) / 1000, margin = SPR;
-  var haloR = 15 + zz * 4.5, coreR = 2.6 + zz * 0.6;
-  ctx.globalCompositeOperation = 'lighter';
-  for (var j = 0; j < bulbs.length; j++) {
-    var b = bulbs[j];
-    if (b.lvl < base) continue;
-    var px = ax * b.x + bx * b.y + tx, py = ay * b.x + by * b.y + ty;
-    if (px < -margin || py < -margin || px > cssW + margin || py > cssH + margin) continue;
-    var a = 0.85;
-    if (!reduceMotion) { var tw = 0.5 + 0.5 * Math.sin(t * b.sp * 2.2 + b.ph); a = 0.35 + 0.65 * tw * tw; }
-    var f = b.lvl === base ? fade : 1;
-    if (a * f <= 0.01) continue;
-    var col = (b.n >> base) % COLORS.length, r = haloR * (0.7 + 0.5 * a);
-    ctx.globalAlpha = a * 0.9 * f;
-    ctx.drawImage(halos[col], px - r, py - r, r * 2, r * 2);
-    ctx.globalAlpha = (0.55 + 0.45 * a) * f;
-    ctx.drawImage(cores[col], px - coreR, py - coreR, coreR * 2, coreR * 2);
-  }
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
+  // A broad amber halo beneath a continuous, warm ivory light.
+  ctx.shadowColor = '#ffaf42'; ctx.shadowBlur = 14 * DPR;
+  ctx.strokeStyle = 'rgba(255,177,66,.18)'; ctx.lineWidth = width + 7; ctx.stroke();
+  ctx.shadowBlur = 7 * DPR;
+  ctx.strokeStyle = 'rgba(255,200,111,.75)'; ctx.lineWidth = width + 1.6; ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#fff0c4'; ctx.lineWidth = width; ctx.stroke();
 }
-// while the map moves, draw in step with its frames; when it is still, twinkle at ~30 fps
-var last = 0;
-map.on('render', function () { var now = performance.now(); draw(now); last = now; });
-function loop(now) {
-  if ((!reduceMotion || last === 0) && now - last > 33 && !map.isMoving()) { draw(now); last = now; }
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+map.on('render', draw);
 
 /* ---------- your location ---------- */
 var btn = $('btn-locate');
