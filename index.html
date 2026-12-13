@@ -514,7 +514,7 @@ function simplifyGuide(a,b,out){
   var p=ROUTE.pts,ax=p[a][1]*MX,ay=p[a][0]*MY,dx=(p[b][1]-p[a][1])*MX,dy=(p[b][0]-p[a][0])*MY,l2=dx*dx+dy*dy;
   var best=0,index=-1;
   for(var i=a+1;i<b;i++){var x=p[i][1]*MX-ax,y=p[i][0]*MY-ay,t=l2?Math.max(0,Math.min(1,(x*dx+y*dy)/l2)):0,d=Math.hypot(x-t*dx,y-t*dy);if(d>best){best=d;index=i;}}
-  if(best>32 && index>a){simplifyGuide(a,index,out);out.push(index);simplifyGuide(index,b,out);}
+  if(best>100 && index>a){simplifyGuide(a,index,out);out.push(index);simplifyGuide(index,b,out);}
 }
 function buildGuide(){
   guideMarkers.forEach(function(m){m.remove();});guideMarkers=[];guideLeg=0;guideNodes=[];
@@ -526,13 +526,8 @@ function buildGuide(){
     startMarkers.push(new maplibregl.Marker({element:el,offset:[-24,-24]}).setLngLat([start.point[1],start.point[0]]).addTo(map));
   });
   var indices=[0];simplifyGuide(0,ROUTE.pts.length-1,indices);indices.push(ROUTE.pts.length-1);
-  // Long straight sections receive intermediate points as well.
-  var expanded=[indices[0]];
-  for(var i=1;i<indices.length;i++){
-    var from=indices[i-1],to=indices[i],last=from;
-    for(var j=from+1;j<to;j++)if(cum[j]-cum[last]>400 && cum[to]-cum[j]>100){expanded.push(j);last=j;}
-    expanded.push(to);
-  }
+  // Number only the main bends; the arrows still follow the full recorded track.
+  var expanded=indices;
   guideNodes=expanded;
   guideNodes.forEach(function(index,n){
     var el=document.createElement('button');el.type='button';el.className='guide-point'+(n===guideNodes.length-1?' finish':'');el.textContent=n+1;el.setAttribute('aria-label',(n===0?'Starts, ':n===guideNodes.length-1?'Finišs, ':'')+'punkts '+(n+1));
